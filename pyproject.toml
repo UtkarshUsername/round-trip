@@ -7,6 +7,8 @@ name = "roundtrip-lab"
 version = "0.1.0"
 description = "Run repeatable experiments on file conversion fidelity"
 requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["openpyxl>=3.1,<4", "Pillow>=11,<14"]
 
 [project.optional-dependencies]
