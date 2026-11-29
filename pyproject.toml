@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roundtrip-lab"
+version = "0.1.0"
+description = "Run repeatable experiments on file conversion fidelity"
+requires-python = ">=3.13"
+dependencies = ["openpyxl>=3.1,<4", "Pillow>=11,<14"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+roundtrip = "roundtrip.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["roundtrip*"]
