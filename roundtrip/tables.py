@@ -129,25 +129,29 @@ def write(table: Table, path: Path, format_name: str) -> None:
     workbook.close()
 
 
-def compare(before: Table, after: Table, source: str | None, target: str) -> list[Difference]:
+def compare(
+    before: Table, after: Table, target: str, *, flattened: bool = False
+) -> list[Difference]:
     differences = []
-    # CSV has one unnamed table. Align its rows with the source's first sheet.
+    # Follow the first sheet through CSV's unnamed table, even after a round trip.
+    align_first = target == "csv" or (flattened and list(after) == ["Table"])
+    paired = set()
     for index, (name, cells) in enumerate(before.items()):
-        after_name = "Table" if index == 0 and target == "csv" else name
-        if after_name not in after:
+        after_name = "Table" if index == 0 and align_first else name
+        if after_name not in after or after_name in paired:
             assessment = Assessment.EXPECTED if target == "csv" else Assessment.UNEXPECTED
             differences.append(Difference("sheet.removed", name, len(cells), None, assessment))
             continue
+        paired.add(after_name)
         if name != after_name:
             differences.append(Difference(
                 "sheet.name", name, name, after_name, Assessment.EXPECTED
             ))
         differences.extend(compare_cells(name, cells, after[after_name], target))
 
-    retained_names = set(before)
-    if target == "csv":
-        retained_names.add("Table")
-    for name in after.keys() - retained_names:
+    for name in after:
+        if name in paired:
+            continue
         differences.append(Difference(
             "sheet.added", name, None, len(after[name]), Assessment.UNEXPECTED
         ))

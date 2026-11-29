@@ -65,7 +65,7 @@ def write(picture: Picture, path: Path, format_name: str) -> None:
 
 
 def compare(
-    before: Picture, after: Picture, source: str | None, target: str
+    before: Picture, after: Picture, target: str
 ) -> list[Difference]:
     differences = []
     if before.description != after.description:
@@ -123,7 +123,7 @@ def converter(target: str) -> dict:
     settings = {}
     codec = None
     if target == "jpeg":
-        settings = {**JPEG_SETTINGS, "matte": MATTE}
+        settings = {**JPEG_SETTINGS, "matte": list(MATTE)}
         codec = features.version("jpg")
     elif target == "webp":
         settings = WEBP_SETTINGS
